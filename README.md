@@ -199,25 +199,6 @@ Import `postman/OrderSync.postman_collection.json`. Folders 1 to 5 run in order 
 status updates, cancellation, invalid input, duplicates). Folder 6 demonstrates a failed integration and needs
 `mvn spring-boot:run -Dspring-boot.run.profiles=failed-demo`. See [`docs/TESTING_GUIDE.md`](docs/TESTING_GUIDE.md).
 
-## Screenshots
-
-| Dashboard | Orders | Warehouse | Integration logs |
-|---|---|---|---|
-| _add screenshot_ | _add screenshot_ | _add screenshot_ | _add screenshot_ |
-
-## How the key code works (interview notes)
-
-- **DTO records**: controllers accept and return small records, never JPA entities, so the database shape can
-  change without breaking the API. Validation annotations on the records produce the 400 responses.
-- **`OrderService.createOrder`** is deliberately *not* `@Transactional`: the order is committed first, then the
-  warehouse call is made. A failed call therefore cannot lose the customer's order.
-- **`IntegrationService`** catches three situations separately: warehouse unreachable (`ResourceAccessException`),
-  warehouse answered with an error (`RestClientResponseException`), and duplicate (HTTP 409). Each writes a log row.
-- **`WarehouseService.receiveOrder`** never trusts the caller: it re-validates, checks the duplicate, and
-  recomputes `quantity x unitPrice` before storing.
-- **`GlobalExceptionHandler`** maps each exception type to a status code (404, 409, 400, 500) and one JSON shape.
-- **Frontend**: `api.js` is the only file that calls `fetch`. Pages load data with the `useLoad` hook and show loading,
-  error and empty states. The sidebar dot pings the backend every 20 seconds.
 
 ## Future enhancements
 
